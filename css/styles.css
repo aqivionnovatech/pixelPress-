@@ -122,15 +122,74 @@ button, input, select { font: inherit; color: inherit; }
 .btn:disabled { cursor: not-allowed; opacity: 0.55; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 
-/* Navbar */
+/* Navbar: liquid glass */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.45);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 -1px 0 rgba(17, 22, 40, 0.04) inset,
+    0 8px 28px rgba(17, 22, 40, 0.08);
 }
-.nav-inner { display: flex; align-items: center; gap: 20px; height: 64px; }
+/* Soft light sheen, like light passing through glass. */
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 140% at 12% -20%, rgba(255, 255, 255, 0.95), transparent 55%),
+    radial-gradient(90% 120% at 88% 130%, rgba(154, 141, 255, 0.28), transparent 60%);
+}
+/* Bubble layer, filled by js/app.js while the page scrolls. */
+.nav-bubbles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nav-bubble {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), rgba(190, 180, 255, 0.55) 50%, rgba(91, 75, 219, 0.75) 100%);
+  border: 1px solid rgba(91, 75, 219, 0.35);
+  box-shadow: 0 3px 12px rgba(91, 75, 219, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+  will-change: transform, opacity;
+  animation: nav-bubble-rise 1.5s ease-out forwards;
+}
+@keyframes nav-bubble-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.5); opacity: 0; }
+  20% { opacity: 0.95; }
+  100% { transform: translate3d(var(--drift, 0px), -96px, 0) scale(1.15); opacity: 0; }
+}
+.nav-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 20px; height: 64px; }
+[data-theme="dark"] .navbar {
+  background: rgba(20, 24, 34, 0.5);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.16) inset,
+    0 8px 28px rgba(0, 0, 0, 0.45);
+}
+[data-theme="dark"] .navbar::before {
+  background:
+    radial-gradient(120% 140% at 12% -20%, rgba(255, 255, 255, 0.18), transparent 55%),
+    radial-gradient(90% 120% at 88% 130%, rgba(154, 141, 255, 0.25), transparent 60%);
+}
+[data-theme="dark"] .nav-bubble {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08) 52%, rgba(154, 141, 255, 0.4) 100%);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+/* Older browsers without backdrop blur get a solid bar. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navbar { background: var(--bg); }
+}
 .brand {
   display: inline-flex;
   align-items: center;
@@ -149,9 +208,30 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--accent);
   color: var(--on-accent);
 }
-.nav-links { display: flex; gap: 18px; margin-left: auto; }
-.nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
-.nav-links a:hover { color: var(--text); }
+.nav-links { display: flex; gap: 4px; margin-left: auto; }
+.nav-links a {
+  position: relative;
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.nav-links a:hover,
+.nav-links a:focus-visible {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 10px rgba(17, 22, 40, 0.08);
+}
+[data-theme="dark"] .nav-links a:hover,
+[data-theme="dark"] .nav-links a:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-bubble { display: none; }
+}
 #theme-toggle { white-space: nowrap; }
 
 /* Hero */
@@ -184,6 +264,38 @@ button, input, select { font: inherit; color: inherit; }
   color: var(--accent);
 }
 .dropzone-title { font-weight: 650; font-size: 1.05rem; }
+
+/* Full-page drop overlay */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(12, 15, 22, 0.5);
+  pointer-events: none;
+}
+.drop-overlay-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 460px;
+  padding: 30px 34px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 650;
+  font-size: 1.05rem;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.drop-overlay-icon { display: grid; place-items: center; color: var(--accent); }
+@media (max-width: 640px) {
+  .drop-overlay-inner { padding: 22px 20px; font-size: 0.95rem; }
+}
 .hint { color: var(--muted); font-size: 0.85rem; }
 
 .alert {

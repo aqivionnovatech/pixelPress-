@@ -22,7 +22,7 @@ Atau gunakan ekstensi Live Server di editor Anda.
 
 ## Fitur
 
-- **Upload**: pilih file atau drag-and-drop, maksimal 25 MB per file dan 20 file per antrean. Format JPG, PNG, WebP. Validasi tipe, ukuran, dan keberhasilan decoding.
+- **Upload**: pilih file atau drag-and-drop ke mana saja di halaman, maksimal 25 MB per file dan 20 file per antrean. Format JPG, PNG, WebP. Validasi tipe, ukuran, dan keberhasilan decoding.
 - **Compress**: slider kualitas 10–100%, preset Low/Balanced/High, info ukuran sebelum–sesudah dan persentase penghematan. Peringatan jika hasil tidak lebih kecil (umum untuk PNG).
 - **Resize**: lebar/tinggi dalam piksel, kunci rasio aspek, preset 256, 512, 1080, dan 1920, metode Smooth/Sharp, batas 8192 px per sisi.
 - **Crop**: area crop yang bisa diseret dan diubah ukurannya, rasio Free, 1:1, 4:3, 3:2, 16:9, 9:16, rotate 90°, reset.

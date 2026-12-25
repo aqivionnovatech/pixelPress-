@@ -7,10 +7,10 @@ import { rotateSource, cropCanvas, drawToCanvas, resizeSource, encodeCanvas } fr
 import { CropEditor } from './crop.js';
 
 const TOOL_INFO = {
-  compress: { title: 'Compress', desc: 'Perkecil ukuran file. Format asli dipertahankan.' },
-  resize: { title: 'Resize', desc: 'Ubah dimensi gambar dalam piksel.' },
-  crop: { title: 'Crop', desc: 'Potong bagian gambar yang dipilih.' },
-  convert: { title: 'Convert', desc: 'Ubah format ke JPG, PNG, atau WebP.' },
+  compress: { title: 'Perkecil', desc: 'Buat ukuran file lebih kecil. Format file tetap sama.' },
+  resize: { title: 'Ubah ukuran', desc: 'Ubah lebar dan tinggi gambar, dihitung dalam piksel.' },
+  crop: { title: 'Potong', desc: 'Ambil sebagian gambar yang Anda mau.' },
+  convert: { title: 'Ganti format', desc: 'Ubah tipe file menjadi JPG, PNG, atau WebP.' },
 };
 
 const SUFFIX = {
@@ -43,6 +43,8 @@ const els = {
   themeToggle: $('#theme-toggle'),
   themeLabel: $('#theme-label'),
   dropzone: $('#dropzone'),
+  dropOverlay: $('#drop-overlay'),
+  navBubbles: $('#nav-bubbles'),
   pickBtn: $('#pick-btn'),
   fileInput: $('#file-input'),
   alert: $('#alert'),
@@ -100,8 +102,8 @@ const crop = new CropEditor(els.cropCanvas, (selection) => {
     els.cropInfo.textContent = '';
     return;
   }
-  const rotationText = selection.rotation ? ` · Rotasi ${selection.rotation}°` : '';
-  els.cropInfo.textContent = `Area crop: ${selection.rect.w} × ${selection.rect.h} px${rotationText}`;
+  const rotationText = selection.rotation ? ` · diputar ${selection.rotation}°` : '';
+  els.cropInfo.textContent = `Bagian yang dipotong: ${selection.rect.w} × ${selection.rect.h} piksel${rotationText}`;
 });
 
 function selectedItem() {
@@ -148,14 +150,14 @@ function initTheme() {
 async function addFiles(fileList) {
   const files = Array.from(fileList || []);
   if (!files.length) {
-    showAlert('Tidak ada file yang dipilih. Pilih gambar JPG, PNG, atau WebP.', 'error');
+    showAlert('Belum ada file yang dipilih. Pilih gambar JPG, PNG, atau WebP.', 'error');
     return;
   }
 
   const errors = [];
   for (const file of files) {
     if (state.items.length >= MAX_FILES) {
-      errors.push(`Batas antrean ${MAX_FILES} file tercapai. Hapus beberapa file dulu.`);
+      errors.push(`Paling banyak ${MAX_FILES} file. Hapus beberapa file dulu.`);
       break;
     }
     const error = validateFile(file, state.items.length);
@@ -169,7 +171,7 @@ async function addFiles(fileList) {
         && item.file.lastModified === file.lastModified,
     );
     if (duplicate) {
-      errors.push(`${file.name} sudah ada di antrean.`);
+      errors.push(`${file.name} sudah ada di daftar.`);
       continue;
     }
     try {
@@ -204,7 +206,7 @@ function releaseItem(item) {
 
 function removeItem(item) {
   if (state.busy) {
-    showAlert('Proses sedang berjalan. Tunggu selesai sebelum menghapus file.', 'error');
+    showAlert('Gambar sedang diproses. Tunggu sampai selesai sebelum menghapus.', 'error');
     return;
   }
   const wasSelected = state.selectedId === item.id;
@@ -219,13 +221,13 @@ function removeItem(item) {
   }
   renderAll();
   if (!state.items.length) {
-    showAlert('Gambar dihapus dari sesi. Unggah gambar baru untuk mulai lagi.', 'info');
+    showAlert('Gambar sudah dihapus. Masukkan gambar baru untuk mulai lagi.', 'info');
   }
 }
 
 function clearAll() {
   if (state.busy) {
-    showAlert('Proses sedang berjalan. Tunggu selesai sebelum menghapus.', 'error');
+    showAlert('Gambar sedang diproses. Tunggu sampai selesai sebelum menghapus.', 'error');
     return;
   }
   if (!state.items.length) return;
@@ -237,7 +239,7 @@ function clearAll() {
   cropItemId = null;
   state.previewMode = 'compare';
   renderAll();
-  showAlert('Semua gambar dihapus dari sesi. Unggah gambar baru untuk mulai lagi.', 'info');
+  showAlert('Semua gambar sudah dihapus. Masukkan gambar baru untuk mulai lagi.', 'info');
 }
 
 function selectItem(id) {
@@ -274,7 +276,7 @@ function loadCropFor(item) {
   image.onerror = () => {
     if (token !== cropToken) return;
     cropItemId = null;
-    showAlert('Gambar gagal dimuat untuk crop. Coba pilih gambar lain.', 'error');
+    showAlert('Gambar tidak bisa dibuka untuk dipotong. Coba pilih gambar lain.', 'error');
   };
   image.src = item.url;
 }
@@ -335,9 +337,9 @@ function renderQueue() {
 
     const meta = document.createElement('p');
     meta.className = 'queue-meta';
-    const original = `${FORMATS[item.type].label} · ${formatBytes(item.size)} · ${item.width} × ${item.height} px`;
+    const original = `${FORMATS[item.type].label} · ${formatBytes(item.size)} · ${item.width} × ${item.height} piksel`;
     meta.textContent = item.result
-      ? `${original} → ${FORMATS[item.result.mime].label} · ${formatBytes(item.result.size)} · ${item.result.width} × ${item.result.height} px`
+      ? `${original} → ${FORMATS[item.result.mime].label} · ${formatBytes(item.result.size)} · ${item.result.width} × ${item.result.height} piksel`
       : original;
 
     info.append(name, meta);
@@ -369,7 +371,7 @@ function renderQueue() {
     removeBtn.type = 'button';
     removeBtn.className = 'btn ghost';
     removeBtn.textContent = 'Hapus';
-    removeBtn.setAttribute('aria-label', `Hapus ${item.name} dari antrean`);
+    removeBtn.setAttribute('aria-label', `Hapus ${item.name} dari daftar`);
     removeBtn.addEventListener('click', () => removeItem(item));
 
     actions.append(downloadBtn, removeBtn);
@@ -409,7 +411,7 @@ function renderPreview() {
   }
 
   if (showCrop) {
-    els.previewBadge.textContent = 'Crop';
+    els.previewBadge.textContent = 'Potongan';
     requestAnimationFrame(() => crop.render());
   } else {
     els.imgBefore.src = item.url;
@@ -429,7 +431,7 @@ function renderPreview() {
 
   const canToggle = state.tool === 'crop' && Boolean(item.result);
   els.toggleCropView.hidden = !canToggle;
-  els.toggleCropView.textContent = state.previewMode === 'crop' ? 'Lihat hasil' : 'Kembali ke crop';
+  els.toggleCropView.textContent = state.previewMode === 'crop' ? 'Lihat hasil' : 'Kembali ke potongan';
 
   renderMeta(item);
 }
@@ -437,7 +439,7 @@ function renderPreview() {
 function renderMeta(item) {
   els.previewMeta.textContent = '';
   const original = document.createElement('p');
-  original.textContent = `Asli · ${FORMATS[item.type].label} · ${item.width} × ${item.height} px · ${formatBytes(item.size)}`;
+  original.textContent = `Gambar asli · ${FORMATS[item.type].label} · ${item.width} × ${item.height} piksel · ${formatBytes(item.size)}`;
   els.previewMeta.appendChild(original);
 
   if (item.result) {
@@ -445,13 +447,13 @@ function renderMeta(item) {
     result.className = 'strong';
     const saved = item.size ? Math.round((1 - item.result.size / item.size) * 100) : 0;
     const change = saved >= 0 ? `${saved}% lebih kecil` : `${Math.abs(saved)}% lebih besar`;
-    result.textContent = `Hasil · ${FORMATS[item.result.mime].label} · ${item.result.width} × ${item.result.height} px · ${formatBytes(item.result.size)} · ${change}`;
+    result.textContent = `Hasil · ${FORMATS[item.result.mime].label} · ${item.result.width} × ${item.result.height} piksel · ${formatBytes(item.result.size)} · ${change}`;
     els.previewMeta.appendChild(result);
 
     if (item.result.size >= item.size) {
       const note = document.createElement('p');
       note.className = 'meta-note';
-      note.textContent = 'Hasil tidak lebih kecil dari file asli. Coba kualitas lebih rendah, ukuran lebih kecil, atau format lain.';
+      note.textContent = 'Ukuran hasil belum lebih kecil dari aslinya. Coba turunkan kualitas, perkecil ukuran, atau ganti format.';
       els.previewMeta.appendChild(note);
     }
   }
@@ -473,7 +475,7 @@ function setTool(tool) {
   state.tool = tool;
   state.previewMode = tool === 'crop' ? 'crop' : 'compare';
   if (!state.items.length) {
-    showAlert('Unggah gambar dulu untuk memakai alat ini.', 'info');
+    showAlert('Masukkan gambar dulu untuk memakai alat ini.', 'info');
   }
   renderAll();
 }
@@ -497,11 +499,11 @@ function updateResizeInfo() {
   const width = Number(els.resizeWidth.value);
   const height = Number(els.resizeHeight.value);
   if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) {
-    els.resizeInfo.textContent = 'Masukkan lebar dan tinggi berupa angka positif.';
+    els.resizeInfo.textContent = 'Isi lebar dan tinggi dengan angka lebih dari 0.';
     return;
   }
-  let text = `Hasil: ${Math.round(width)} × ${Math.round(height)} px (asli ${item.width} × ${item.height} px)`;
-  if (width > item.width || height > item.height) text += ' · memperbesar gambar';
+  let text = `Ukuran hasil: ${Math.round(width)} × ${Math.round(height)} piksel (asli ${item.width} × ${item.height} piksel)`;
+  if (width > item.width || height > item.height) text += ' · gambar diperbesar';
   els.resizeInfo.textContent = text;
 }
 
@@ -512,11 +514,11 @@ function updateConvertControls() {
   els.convertQualityValue.textContent = `${els.convertQuality.value}%`;
 
   if (format === 'image/jpeg') {
-    els.convertNote.textContent = 'JPG tidak mendukung transparansi. Area transparan akan diberi warna latar yang dipilih.';
+    els.convertNote.textContent = 'JPG tidak bisa menyimpan bagian transparan. Bagian itu akan diberi warna pengganti yang Anda pilih.';
   } else if (format === 'image/png') {
-    els.convertNote.textContent = 'PNG mempertahankan transparansi. Pengaturan kualitas tidak dipakai untuk PNG.';
+    els.convertNote.textContent = 'PNG tetap menyimpan bagian transparan. Pengaturan kualitas tidak dipakai untuk PNG.';
   } else {
-    els.convertNote.textContent = 'WebP mendukung transparansi dan pengaturan kualitas.';
+    els.convertNote.textContent = 'WebP bisa menyimpan bagian transparan dan memakai pengaturan kualitas.';
   }
 }
 
@@ -564,7 +566,7 @@ function readSettings() {
     case 'compress': {
       const quality = Number(els.compressQuality.value);
       if (!(quality >= 10 && quality <= 100)) {
-        throw new Error('Kualitas kompresi harus antara 10% dan 100%.');
+        throw new Error('Tingkat kualitas harus antara 10% dan 100%.');
       }
       return { type: 'compress', quality: quality / 100 };
     }
@@ -578,7 +580,7 @@ function readSettings() {
         throw new Error('Tinggi harus berupa angka bulat positif.');
       }
       if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-        throw new Error(`Ukuran maksimum ${MAX_DIMENSION} px per sisi.`);
+        throw new Error(`Paling besar ${MAX_DIMENSION} piksel per sisi.`);
       }
       return { type: 'resize', width, height, method: els.resizeMethod.value };
     }
@@ -650,10 +652,10 @@ async function runOperation(item, settings) {
 
 function describeError(error) {
   const code = error && error.message;
-  if (code === 'unsupported-format') return 'Browser ini tidak dapat mengodekan format tujuan. Coba format lain.';
-  if (code === 'decode-failed') return 'File tidak dapat dibaca. File mungkin rusak atau formatnya tidak didukung browser.';
-  if (code === 'encode-failed') return 'Encoding hasil gagal. Coba lagi atau ubah pengaturan.';
-  return 'Proses gagal. Coba lagi atau gunakan gambar lain.';
+  if (code === 'unsupported-format') return 'Browser ini tidak bisa menyimpan gambar ke format itu. Coba format lain.';
+  if (code === 'decode-failed') return 'File tidak bisa dibaca. File mungkin rusak atau formatnya tidak didukung browser.';
+  if (code === 'encode-failed') return 'Gambar hasil gagal disimpan. Coba lagi atau ubah pengaturan.';
+  return 'Proses gagal. Coba lagi atau pakai gambar lain.';
 }
 
 async function applyTo(item, settings) {
@@ -703,7 +705,7 @@ function setBusy(busy) {
 async function processItems(items) {
   if (state.busy) return;
   if (!items.length) {
-    showAlert('Tidak ada gambar untuk diproses. Unggah gambar dulu.', 'error');
+    showAlert('Belum ada gambar untuk diproses. Masukkan gambar dulu.', 'error');
     return;
   }
 
@@ -734,7 +736,7 @@ async function processItems(items) {
 function applyCurrent() {
   const item = selectedItem();
   if (!item) {
-    showAlert('Pilih gambar di antrean dulu.', 'error');
+    showAlert('Pilih gambar di daftar dulu.', 'error');
     return;
   }
   processItems([item]);
@@ -753,7 +755,7 @@ function resultFileName(item) {
 
 function downloadItem(item) {
   if (!item || !item.result) {
-    showAlert('Belum ada hasil untuk diunduh. Proses gambar dulu.', 'error');
+    showAlert('Belum ada hasil. Proses gambar dulu.', 'error');
     return;
   }
   const link = document.createElement('a');
@@ -767,7 +769,7 @@ function downloadItem(item) {
 async function downloadAll() {
   const done = state.items.filter((item) => item.result);
   if (!done.length) {
-    showAlert('Belum ada hasil untuk diunduh. Proses gambar dulu.', 'error');
+    showAlert('Belum ada hasil. Proses gambar dulu.', 'error');
     return;
   }
   for (const item of done) {
@@ -807,20 +809,50 @@ function bindEvents() {
     els.fileInput.value = '';
   });
 
-  els.dropzone.addEventListener('dragover', (event) => {
+  /* Drag and drop works on the whole page, not only on the dropzone. */
+  const dragHasFiles = (event) => Array.from(event.dataTransfer?.types || []).includes('Files');
+  let dragDepth = 0;
+
+  const setDragState = (active) => {
+    els.dropOverlay.hidden = !active;
+    els.dropzone.classList.toggle('dragging', active);
+  };
+
+  window.addEventListener('dragenter', (event) => {
+    if (!dragHasFiles(event)) return;
     event.preventDefault();
-    els.dropzone.classList.add('dragging');
+    dragDepth += 1;
+    setDragState(true);
   });
-  els.dropzone.addEventListener('dragleave', () => {
-    els.dropzone.classList.remove('dragging');
-  });
-  els.dropzone.addEventListener('drop', (event) => {
+
+  window.addEventListener('dragover', (event) => {
+    if (!dragHasFiles(event)) return;
     event.preventDefault();
-    els.dropzone.classList.remove('dragging');
-    addFiles(event.dataTransfer.files);
+    event.dataTransfer.dropEffect = 'copy';
   });
-  window.addEventListener('dragover', (event) => event.preventDefault());
-  window.addEventListener('drop', (event) => event.preventDefault());
+
+  window.addEventListener('dragleave', (event) => {
+    if (!dragHasFiles(event)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) setDragState(false);
+  });
+
+  window.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dragDepth = 0;
+    setDragState(false);
+    if (event.dataTransfer?.files?.length) addFiles(event.dataTransfer.files);
+  });
+
+  // Clear the overlay when the drag is cancelled or the window loses focus.
+  window.addEventListener('dragend', () => {
+    dragDepth = 0;
+    setDragState(false);
+  });
+  window.addEventListener('blur', () => {
+    dragDepth = 0;
+    setDragState(false);
+  });
 
   $$('.tool-card').forEach((card) => {
     card.addEventListener('click', () => setTool(card.dataset.tool));
@@ -895,7 +927,7 @@ function bindEvents() {
   $$('#crop-aspects [data-ratio]').forEach((button) => {
     button.addEventListener('click', () => {
       if (!crop.hasImage()) {
-        showAlert('Pilih gambar dulu untuk memakai crop.', 'error');
+        showAlert('Pilih gambar dulu untuk memotong.', 'error');
         return;
       }
       updateCropAspectActive(button);
@@ -922,9 +954,55 @@ function bindEvents() {
   els.convertApply.addEventListener('click', applyCurrent);
 }
 
+/* ---------- Navbar bubbles ---------- */
+
+function initNavBubbles() {
+  const layer = els.navBubbles;
+  if (!layer) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let lastY = window.scrollY;
+  let queued = false;
+  const maxBubbles = 16;
+
+  const spawn = () => {
+    if (layer.childElementCount >= maxBubbles) return;
+    const bubble = document.createElement('span');
+    const size = 12 + Math.round(Math.random() * 14);
+    bubble.className = 'nav-bubble';
+    bubble.style.width = `${size}px`;
+    bubble.style.height = `${size}px`;
+    bubble.style.left = `${8 + Math.random() * 84}%`;
+    bubble.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 40)}px`);
+    bubble.style.animationDuration = `${1.2 + Math.random() * 0.9}s`;
+    bubble.addEventListener('animationend', () => bubble.remove(), { once: true });
+    layer.appendChild(bubble);
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      const distance = Math.abs(y - lastY);
+      lastY = y;
+      if (distance < 6) return;
+      /* One bubble per scrolled step, so fast flicks make more bubbles. */
+      const count = Math.min(4, 2 + Math.floor(distance / 400));
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(() => {
+        queued = false;
+        for (let i = 0; i < count; i += 1) spawn();
+      });
+    },
+    { passive: true }
+  );
+}
+
 function init() {
   initTheme();
   bindEvents();
+  initNavBubbles();
   updateCompressQuality();
   updateConvertControls();
   updateCropAspectActive($('#crop-aspects [data-ratio="free"]'));

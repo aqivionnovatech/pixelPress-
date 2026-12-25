@@ -4,18 +4,18 @@ let nextId = 1;
 
 /** Returns an error message, or null when the file is valid. */
 export function validateFile(file, currentCount) {
-  if (!file) return 'Tidak ada file yang dipilih.';
+  if (!file) return 'Belum ada file yang dipilih.';
   if (currentCount >= MAX_FILES) {
-    return `Batas antrean ${MAX_FILES} file sudah tercapai. Hapus beberapa file dulu.`;
+    return `Paling banyak ${MAX_FILES} file. Hapus beberapa file dulu.`;
   }
   if (!FORMATS[file.type]) {
-    return `${file.name} ditolak: format tidak didukung. Gunakan JPG, PNG, atau WebP.`;
+    return `${file.name} tidak bisa dipakai: format tidak didukung. Gunakan JPG, PNG, atau WebP.`;
   }
   if (file.size === 0) {
-    return `${file.name} ditolak: file kosong atau rusak.`;
+    return `${file.name} tidak bisa dipakai: file kosong atau rusak.`;
   }
   if (file.size > MAX_FILE_SIZE) {
-    return `${file.name} ditolak: ukuran ${formatBytes(file.size)} melebihi batas ${formatBytes(MAX_FILE_SIZE)}.`;
+    return `${file.name} tidak bisa dipakai: ukuran ${formatBytes(file.size)}, lebih besar dari batas ${formatBytes(MAX_FILE_SIZE)}.`;
   }
   return null;
 }
@@ -57,7 +57,7 @@ export async function createItem(file) {
   try {
     source = await decodeFile(file);
   } catch (error) {
-    throw new Error(`${file.name}: file tidak dapat dibaca. File mungkin rusak atau formatnya tidak didukung browser ini.`);
+    throw new Error(`${file.name}: file tidak bisa dibaca. File mungkin rusak atau formatnya tidak didukung browser ini.`);
   }
   const width = source.width;
   const height = source.height;
