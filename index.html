@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PixelPress — Kompres, Resize, Crop, Konversi Gambar</title>
+  <meta name="description" content="PixelPress mengolah gambar langsung di browser: kompres, ubah ukuran, potong, dan konversi format JPG, PNG, WebP.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%235b4bdb'/%3E%3Cpath d='M6 17l4-4 3 3 5-6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="PixelPress, kembali ke atas">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 15l3-3 2 2 3-4"/></svg>
+        </span>
+        PixelPress
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#tools">Tools</a>
+        <a href="#about">About</a>
+      </nav>
+      <button class="btn ghost small" id="theme-toggle" type="button" aria-pressed="false">
+        <span id="theme-label">Mode gelap</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" id="top">
+      <h1>Olahan gambar cepat, langsung di browser.</h1>
+      <p class="lede">Kompres, ubah ukuran, potong, dan konversi gambar JPG, PNG, dan WebP. File Anda diproses di perangkat ini dan tidak dikirim ke server.</p>
+
+      <div class="dropzone" id="dropzone">
+        <span class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+        </span>
+        <p class="dropzone-title">Seret gambar ke sini</p>
+        <p class="muted">atau</p>
+        <button class="btn primary" id="pick-btn" type="button">Pilih gambar</button>
+        <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
+        <p class="hint">JPG, PNG, WebP · maksimal 25 MB per file · maksimal 20 file</p>
+      </div>
+
+      <div id="alert" class="alert" role="alert" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="tools container" id="tools" aria-labelledby="tools-title">
+      <div class="section-head">
+        <h2 id="tools-title">Alat</h2>
+        <p class="muted">Pilih alat, atur opsinya, lalu proses gambar di antrean.</p>
+      </div>
+      <div class="tool-grid">
+        <button class="tool-card" type="button" data-tool="compress" aria-pressed="false">
+          <span class="tool-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M4 4l6 6"/><path d="M20 20l-6-6"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/></svg>
+          </span>
+          <span class="tool-name">Compress</span>
+          <span class="tool-desc">Perkecil ukuran file dengan kualitas yang bisa diatur.</span>
+        </button>
+        <button class="tool-card" type="button" data-tool="resize" aria-pressed="false">
+          <span class="tool-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 15v-3h3"/><path d="M16 9v3h-3"/></svg>
+          </span>
+          <span class="tool-name">Resize</span>
+          <span class="tool-desc">Ubah lebar dan tinggi gambar dalam piksel.</span>
+        </button>
+        <button class="tool-card" type="button" data-tool="crop" aria-pressed="false">
+          <span class="tool-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v16h16"/><path d="M2 6h16v16"/></svg>
+          </span>
+          <span class="tool-name">Crop</span>
+          <span class="tool-desc">Potong bagian gambar yang dipilih.</span>
+        </button>
+        <button class="tool-card" type="button" data-tool="convert" aria-pressed="false">
+          <span class="tool-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>
+          </span>
+          <span class="tool-name">Convert</span>
+          <span class="tool-desc">Ubah format ke JPG, PNG, atau WebP.</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="workspace container" id="workspace" aria-labelledby="workspace-title" hidden>
+      <div class="section-head">
+        <h2 id="workspace-title">Compress</h2>
+        <p class="muted" id="workspace-desc">Perkecil ukuran file. Format asli dipertahankan.</p>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="card preview-card">
+          <div class="card-head">
+            <h3>Preview</h3>
+            <div class="head-actions">
+              <span class="badge" id="preview-badge">Asli</span>
+              <button class="btn ghost small" id="toggle-crop-view" type="button" hidden>Lihat hasil</button>
+            </div>
+          </div>
+
+          <div class="preview-body">
+            <div class="crop-wrap" id="crop-wrap" hidden>
+              <canvas id="crop-canvas" aria-label="Area crop gambar. Seret sudut untuk mengubah ukuran, seret tengah untuk memindahkan."></canvas>
+            </div>
+
+            <div class="compare" id="compare">
+              <div class="compare-stage">
+                <img id="img-before" class="compare-img" alt="Gambar asli">
+                <img id="img-after" class="compare-img after" alt="Gambar hasil">
+                <div class="compare-divider" id="compare-divider" aria-hidden="true"></div>
+                <span class="compare-tag left">Sebelum</span>
+                <span class="compare-tag right">Sesudah</span>
+              </div>
+              <div class="compare-controls">
+                <label for="compare-range">Posisi perbandingan</label>
+                <input id="compare-range" type="range" min="0" max="100" value="50">
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-foot">
+            <div class="meta" id="preview-meta" aria-live="polite"></div>
+            <button class="btn primary small" id="download-selected" type="button" hidden>Unduh hasil</button>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="card-head">
+            <h3>Pengaturan</h3>
+          </div>
+
+          <!-- Compress -->
+          <div class="settings-panel settings" data-panel="compress">
+            <div class="field">
+              <div class="field-head">
+                <label for="compress-quality">Kualitas</label>
+                <output id="compress-quality-value" for="compress-quality">70%</output>
+              </div>
+              <input id="compress-quality" type="range" min="10" max="100" step="1" value="70">
+              <p class="field-hint">Nilai lebih kecil menghasilkan file lebih kecil. Hasil bergantung pada gambar dan format.</p>
+            </div>
+            <div class="field">
+              <span class="field-label" id="compress-presets-label">Preset kualitas</span>
+              <div class="chips" id="compress-presets" role="group" aria-labelledby="compress-presets-label">
+                <button class="chip" type="button" data-quality="40">Low</button>
+                <button class="chip" type="button" data-quality="70">Balanced</button>
+                <button class="chip" type="button" data-quality="90">High</button>
+              </div>
+            </div>
+            <p class="note">Untuk JPEG dan WebP, pengaturan kualitas berlaku langsung. Untuk PNG, browser tidak memakai pengaturan kualitas, jadi ukuran hasil bisa sama atau bahkan lebih besar.</p>
+            <p class="note">Metadata (EXIF) selalu dihapus karena gambar dikodekan ulang di browser. File asli tidak diubah.</p>
+            <button class="btn primary apply-btn" id="compress-apply" type="button">Terapkan kompresi</button>
+          </div>
+
+          <!-- Resize -->
+          <div class="settings-panel settings" data-panel="resize" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label for="resize-width">Lebar (px)</label>
+                <input id="resize-width" type="number" min="1" max="8192" step="1" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label for="resize-height">Tinggi (px)</label>
+                <input id="resize-height" type="number" min="1" max="8192" step="1" inputmode="numeric">
+              </div>
+            </div>
+            <label class="check" for="resize-lock">
+              <input id="resize-lock" type="checkbox" checked>
+              <span>Kunci rasio aspek</span>
+            </label>
+            <div class="field">
+              <span class="field-label" id="resize-presets-label">Preset ukuran</span>
+              <div class="chips" id="resize-presets" role="group" aria-labelledby="resize-presets-label">
+                <button class="chip" type="button" data-w="256" data-h="256">256 × 256</button>
+                <button class="chip" type="button" data-w="512" data-h="512">512 × 512</button>
+                <button class="chip" type="button" data-w="1080" data-h="1080">1080 × 1080</button>
+                <button class="chip" type="button" data-w="1920" data-h="1080">1920 × 1080</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="resize-method">Metode resize</label>
+              <select id="resize-method">
+                <option value="smooth" selected>Smooth (halus)</option>
+                <option value="sharp">Sharp (tajam)</option>
+              </select>
+            </div>
+            <p class="field-hint" id="resize-info" aria-live="polite"></p>
+            <p class="note">Ukuran maksimum 8192 px per sisi. Memperbesar gambar diperbolehkan dan mengikuti nilai yang Anda masukkan. Format asli dipertahankan.</p>
+            <div class="btn-row">
+              <button class="btn primary apply-btn" id="resize-apply" type="button">Apply resize</button>
+              <button class="btn ghost" id="resize-reset" type="button">Reset</button>
+            </div>
+          </div>
+
+          <!-- Crop -->
+          <div class="settings-panel settings" data-panel="crop" hidden>
+            <div class="field">
+              <span class="field-label" id="crop-aspects-label">Rasio crop</span>
+              <div class="chips" id="crop-aspects" role="group" aria-labelledby="crop-aspects-label">
+                <button class="chip active" type="button" data-ratio="free" aria-pressed="true">Free</button>
+                <button class="chip" type="button" data-ratio="1" aria-pressed="false">1:1</button>
+                <button class="chip" type="button" data-ratio="1.3333333333" aria-pressed="false">4:3</button>
+                <button class="chip" type="button" data-ratio="1.5" aria-pressed="false">3:2</button>
+                <button class="chip" type="button" data-ratio="1.7777777778" aria-pressed="false">16:9</button>
+                <button class="chip" type="button" data-ratio="0.5625" aria-pressed="false">9:16</button>
+              </div>
+              <p class="field-hint">Seret sudut kotak untuk mengubah ukuran. Seret bagian tengah untuk memindahkan.</p>
+            </div>
+            <p class="field-hint" id="crop-info" aria-live="polite"></p>
+            <div class="btn-row">
+              <button class="btn ghost" id="crop-rotate" type="button">Rotate 90°</button>
+              <button class="btn ghost" id="crop-reset" type="button">Reset</button>
+            </div>
+            <button class="btn primary apply-btn" id="crop-apply" type="button">Apply crop</button>
+            <p class="note">Crop diterapkan per gambar. Untuk gambar lain, pilih gambarnya di antrean lalu atur lagi. Format asli dipertahankan.</p>
+          </div>
+
+          <!-- Convert -->
+          <div class="settings-panel settings" data-panel="convert" hidden>
+            <div class="field">
+              <label for="convert-format">Format output</label>
+              <select id="convert-format">
+                <option value="image/jpeg">JPG / JPEG</option>
+                <option value="image/png">PNG</option>
+                <option value="image/webp" selected>WebP</option>
+              </select>
+            </div>
+            <div class="field" id="convert-quality-row">
+              <div class="field-head">
+                <label for="convert-quality">Kualitas</label>
+                <output id="convert-quality-value" for="convert-quality">90%</output>
+              </div>
+              <input id="convert-quality" type="range" min="10" max="100" step="1" value="90">
+            </div>
+            <div class="field" id="convert-bg-row" hidden>
+              <label for="convert-bg">Warna latar untuk area transparan</label>
+              <div class="color-row">
+                <input id="convert-bg" type="color" value="#ffffff">
+                <span class="field-hint">Dipakai saat mengonversi ke JPG, karena JPG tidak mendukung transparansi.</span>
+              </div>
+            </div>
+            <p class="note" id="convert-note"></p>
+            <p class="note">Konversi mengodekan ulang gambar ke format tujuan, bukan hanya mengganti ekstensi. Karakteristik gambar bisa berubah, misalnya transparansi atau metadata hilang.</p>
+            <button class="btn primary apply-btn" id="convert-apply" type="button">Convert</button>
+          </div>
+
+          <div class="settings-foot">
+            <button class="btn ghost small" id="reset-settings" type="button">Reset pengaturan</button>
+            <p class="busy" id="busy" hidden role="status">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Memproses gambar…</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="queue container" id="queue-section" aria-labelledby="queue-title" hidden>
+      <div class="queue-head">
+        <h2 id="queue-title">Antrean <span class="count" id="queue-count">0</span></h2>
+        <div class="queue-actions">
+          <button class="btn primary" id="batch-apply" type="button">Proses semua</button>
+          <button class="btn" id="download-all" type="button">Unduh semua</button>
+          <button class="btn ghost" id="clear-all" type="button">Hapus semua</button>
+        </div>
+      </div>
+      <ul class="queue-list" id="queue-list" aria-live="polite"></ul>
+    </section>
+
+    <section class="about container" id="about" aria-labelledby="about-title">
+      <div class="section-head">
+        <h2 id="about-title">Tentang PixelPress</h2>
+      </div>
+      <div class="card about-card">
+        <p>PixelPress adalah aplikasi web untuk mengolah gambar dengan cepat: kompresi, resize, crop, dan konversi format.</p>
+        <p>Semua proses berjalan di browser Anda memakai Canvas API. Gambar tidak diunggah ke server dan tidak disimpan permanen. Data sementara dilepas saat gambar dihapus atau halaman ditutup.</p>
+        <p>Format yang didukung: JPG, PNG, dan WebP, maksimal 25 MB per file dan 20 file per antrean.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>PixelPress</strong> · Olahan gambar lokal di browser.</p>
+      <nav aria-label="Navigasi footer">
+        <a href="#tools">Tools</a>
+        <a href="#about">About</a>
+        <a href="#top">Kembali ke atas</a>
+      </nav>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="noscript">PixelPress butuh JavaScript untuk mengolah gambar. Aktifkan JavaScript di browser Anda.</p>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
